@@ -1,12 +1,12 @@
 # Aiways U5 Klima & Dashboard
 
-[Deutsch](#deutsch) · [English](#english) · [Beta 3](https://github.com/dvbhannes/Aiways-U5-Klima-Dashboard/releases/tag/v1.0.0-beta.3) · [Issues](https://github.com/dvbhannes/Aiways-U5-Klima-Dashboard/issues)
+[Deutsch](#deutsch) · [English](#english) · [Beta 4](https://github.com/dvbhannes/Aiways-U5-Klima-Dashboard/releases/tag/v1.0.0-beta.4) · [Issues](https://github.com/dvbhannes/Aiways-U5-Klima-Dashboard/issues)
 
 ## Deutsch
 
-**Sprachen in Beta 3** · Die Karte verwendet die Sprache des Home-Assistant-Profils. Unterstützt werden Deutsch, Englisch, Dänisch, Niederländisch, Französisch, Hebräisch und Slowenisch. Bei einer nicht unterstützten Sprache erscheint die Karte auf Englisch. Die Menübezeichnungen in dieser Anleitung sind deutsch. Push-Meldungen und gespeicherte Sensorzustände bleiben unverändert.
+**Sprachen in Beta 4** · Die Karte verwendet die Sprache des Home-Assistant-Profils. Unterstützt werden Deutsch, Englisch, Dänisch, Niederländisch, Französisch, Hebräisch und Slowenisch. Bei einer nicht unterstützten Sprache erscheint die Karte auf Englisch. Die Menübezeichnungen in dieser Anleitung sind deutsch. Push-Meldungen und gespeicherte Sensorzustände bleiben unverändert.
 
-**Update von Beta 2** · Nach dem Update Home Assistant neu starten. Die vorhandene Ressource unter Dashboards auf `/u5_climate/card.js?v=1.0.0-beta.3` ändern und den Browser neu laden. Keine zweite Ressource anlegen. Die Karte lädt `translations.js` selbst.
+**Update von Beta 3** · Nach dem Update Home Assistant neu starten. Die vorhandene Ressource unter Dashboards auf `/u5_climate/card.js?v=1.0.0-beta.4` ändern und den Browser neu laden. Keine zweite Ressource anlegen. Die Karte lädt `translations.js` selbst.
 
 Diese inoffizielle Erweiterung für Home Assistant zeigt den Zustand Deines Aiways U5 und steuert die Vorklimatisierung. **Die ADC-Integration der Aiways Drivers Community muss bereits installiert und mit dem Fahrzeug gekoppelt sein.** ADC übernimmt die Kommunikation mit dem Auto.
 
@@ -40,7 +40,7 @@ Erstelle vor dem Test ein Backup. Wenn Du von der Karte V5.9.4 mit Timer V3 wech
 2. Füge unter **Einstellungen → Dashboards → ⋮ → Ressourcen** einmalig dieses **JavaScript-Modul** hinzu. Lade die Seite anschließend neu.
 
    ```text
-   /u5_climate/card.js?v=1.0.0-beta.3
+   /u5_climate/card.js?v=1.0.0-beta.4
    ```
 
 3. Erstelle unter **Dashboards** ein leeres Dashboard namens **Aiways U5 Test**. Öffne es und wähle **Bearbeiten → Karte hinzufügen → Manuell**.
@@ -67,7 +67,7 @@ Erstelle vor dem Test ein Backup. Wenn Du von der Karte V5.9.4 mit Timer V3 wech
 
 Öffne **Klima → Timer**. Aktiviere die gewünschten Wochentage und wähle je eine Startzeit in der Ortszeit von Home Assistant. Temperatur (16–32 °C), Laufzeit (1–10 Minuten), Sitzauswahl und Heizstufe (1–3) gelten für alle aktiven Tage. Schalte **Timer aktivieren** ein und speichere.
 
-- Beta 3 verlangt für den manuellen und den geplanten Start mindestens einen Sitz und eine Heizstufe. Die Sitzheizung wird dabei eingeschaltet.
+- Beta 4 verlangt für den manuellen und den geplanten Start mindestens einen Sitz und eine Heizstufe. Die Sitzheizung wird dabei eingeschaltet.
 - 30 Sekunden vorher fragt die Integration den Fahrzeugstatus ab. Zur Startzeit muss der ADC-Klimastatus `bereit` sein. Verpasste Starts werden nicht nachgeholt. Eine andere Uhrzeit am selben Tag ist möglich.
 - Der Sensor **U5 Timer …** zeigt das letzte Ergebnis. Den aktuellen Betrieb erkennst Du an `precon_status` mit dem Wert `laeuft`. Eine fehlende Bestätigung schließt einen laufenden Vorgang nicht aus.
 - Zum Abschalten **Timer aktivieren** ausschalten und speichern. Eine laufende Klimatisierung bei Bedarf separat über **Stopp** beenden.
@@ -86,7 +86,7 @@ Die Integration prüft den letzten Messwert beim Einrichten, bei Änderungen und
 
 ### Eigene Fahrzeugbilder
 
-Die Karte enthält schematische Grafiken. Für eigene Bilder lege acht WebP-Dateien in `/config/www/u5-bilder/` ab und setze `local_images: true`. Verwende für jede Farbe zwei Dateien, etwa `aubergine-0.webp` für die Frontansicht und `aubergine-1.webp` für die Draufsicht. Die vier Farbnamen sind `aubergine`, `teal`, `black` und `white`. Verwende im öffentlich erreichbaren Ordner nur dafür geeignete Bilder.
+Die Karte enthält KI-generierte Fahrzeugansichten in vier Farben. Die Draufsicht zeigt die Front oben. Für eigene Bilder lege acht WebP-Dateien in `/config/www/u5-bilder/` ab und setze `local_images: true`. Verwende für jede Farbe zwei Dateien, etwa `aubergine-0.webp` für die Frontansicht und `aubergine-1.webp` für die Draufsicht. Die vier Farbnamen sind `aubergine`, `teal`, `black` und `white`. Verwende im öffentlich erreichbaren Ordner nur dafür geeignete Bilder.
 
 ### Fehler beheben und zurückwechseln
 
@@ -102,9 +102,9 @@ Die Karte enthält schematische Grafiken. Für eigene Bilder lege acht WebP-Date
 
 ## English
 
-**Languages in Beta 3** · The card follows your Home Assistant profile language. It supports German, English, Danish, Dutch, French, Hebrew and Slovenian. Unsupported languages fall back to English. German menu labels in this guide refer to the original interface. Push notifications and stored sensor states remain unchanged.
+**Languages in Beta 4** · The card follows your Home Assistant profile language. It supports German, English, Danish, Dutch, French, Hebrew and Slovenian. Unsupported languages fall back to English. German menu labels in this guide refer to the original interface. Push notifications and stored sensor states remain unchanged.
 
-**Upgrading from Beta 2** · Restart Home Assistant after updating. Change the existing dashboard resource to `/u5_climate/card.js?v=1.0.0-beta.3` and refresh the browser. The card imports `translations.js` automatically. Do not register a second resource.
+**Upgrading from Beta 3** · Restart Home Assistant after updating. Change the existing dashboard resource to `/u5_climate/card.js?v=1.0.0-beta.4` and refresh the browser. The card imports `translations.js` automatically. Do not register a second resource.
 
 This unofficial Home Assistant integration displays vehicle data and controls preconditioning for the Aiways U5. **Install the Aiways Drivers Community integration (ADC) and pair your vehicle first.** ADC handles communication with the car.
 
@@ -138,7 +138,7 @@ Back up Home Assistant first. If you use card V5.9.4 with timer V3, record your 
 2. Under **Settings → Dashboards → ⋮ → Resources**, register the following **JavaScript module** once. Reload the page.
 
    ```text
-   /u5_climate/card.js?v=1.0.0-beta.3
+   /u5_climate/card.js?v=1.0.0-beta.4
    ```
 
 3. Create a blank dashboard named **Aiways U5 Test**. Open it and choose **Edit → Add card → Manual**.
@@ -165,7 +165,7 @@ Back up Home Assistant first. If you use card V5.9.4 with timer V3, record your 
 
 Open **Klima → Timer**. Enable the days you need and select one start time per day using Home Assistant local time. Temperature (16–32 °C), duration (1–10 minutes), seat selection and heating level (1–3) apply to all enabled days. Switch on **Timer aktivieren** and save with **Speichern**.
 
-- Beta 3 requires at least one seat and a heating level for both manual and scheduled starts. This turns on the selected seat heater.
+- Beta 4 requires at least one seat and a heating level for both manual and scheduled starts. This turns on the selected seat heater.
 - The integration requests vehicle status 30 seconds before the scheduled start. The ADC climate status must be `bereit` (ready) at the scheduled time. Missed starts are skipped. You can schedule a different time on the same day.
 - The **U5 Timer …** sensor shows the last outcome. Check `precon_status` for `laeuft` (running) to see current operation. A missing confirmation does not rule out an active session.
 - To disable the schedule, turn off **Timer aktivieren** and save. Use **Stopp** separately to end an active session if needed.
@@ -184,7 +184,7 @@ The integration checks the latest reading at setup, on changes and every five mi
 
 ### Custom vehicle images
 
-The card includes schematic graphics. To use your own images, place eight WebP files in `/config/www/u5-bilder/` and set `local_images: true`. Use two files per color, for example `aubergine-0.webp` for the front view and `aubergine-1.webp` for the top view. The four color names are `aubergine`, `teal`, `black` and `white`. Only use images suitable for public access in this folder.
+The card includes AI-generated vehicle illustrations in four colors. The overhead view faces up. To use your own images, place eight WebP files in `/config/www/u5-bilder/` and set `local_images: true`. Use two files per color, for example `aubergine-0.webp` for the front view and `aubergine-1.webp` for the top view. The four color names are `aubergine`, `teal`, `black` and `white`. Only use images suitable for public access in this folder.
 
 ### Troubleshooting and rollback
 
@@ -210,3 +210,7 @@ node tests/translations.cjs
 [Deutsch](#deutsch) · [English](#english)
 
 Thanks to [@djnuller](https://github.com/djnuller) for the Danish translation and the multilingual dashboard in [PR #1](https://github.com/dvbhannes/Aiways-U5-Klima-Dashboard/pull/1).
+
+Danke an @djnuller für die Korrekturen zur hebräischen Darstellung und zum Wochenbeginn in [PR #2](https://github.com/dvbhannes/Aiways-U5-Klima-Dashboard/pull/2). Die Karte übernimmt einen ausdrücklich eingestellten ersten Wochentag. Sonst beginnt die Anzeige am Montag. Gespeicherte Zeiten bleiben dem jeweiligen Wochentag zugeordnet.
+
+Thanks to @djnuller for the Hebrew layout and week start fixes in PR #2. The card respects an explicitly selected first weekday and otherwise displays Monday first. Saved times remain assigned to their original weekdays.

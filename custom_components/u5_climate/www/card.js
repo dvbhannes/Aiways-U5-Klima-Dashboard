@@ -1,7 +1,7 @@
-import {format, stateLabel, strings, timerLabel} from './translations.js?v=1.0.0-beta.3';
+import {format, stateLabel, strings, timerLabel} from './translations.js?v=1.0.0-beta.4';
 
 const colors=['aubergine','teal','black','white'];
-const pictures=Object.fromEntries(colors.map((key,i)=>{
+const fallbackPictures=Object.fromEntries(colors.map((key,i)=>{
  const paint=['#784763','#1cc8be','#303642','#ecf2fa'][i];
  const art=body=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230">
  <defs><linearGradient id="p" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".25" stop-color="${paint}"/><stop offset=".65" stop-color="${paint}"/><stop offset="1" stop-color="#171922"/></linearGradient><linearGradient id="g" x2=".5" y2="1"><stop stop-color="#708592"/><stop offset=".72" stop-color="#111621"/></linearGradient></defs>${body}</svg>`);
@@ -240,9 +240,9 @@ class AiwaysU5 extends HTMLElement {
  const action=(a,l)=>b(a,l,false,!this.allowed(a));
  const voltage=String(this.state('12v_voltage')?.state??'').trim().replace(',','.');
  const low=voltage!==''&&Number.isFinite(Number(voltage))&&Number(voltage)<(this.timerSensor()?.attributes?.battery?.warning??12.5);
- const row=(k,l)=>b('info:'+k,'<span>'+l+'</span><strong'+(k==='12v_voltage'&&low?' style="color:#ff5252"':'')+'>'+this.val(k)+'</strong>',false,!this.state(k));
+ const row=(k,l)=>b('info:'+k,'<span>'+l+'</span><strong'+(k==='last_update'||k==='tracker'?' style="direction:inherit"':'')+(k==='12v_voltage'&&low?' style="color:#ff5252"':'')+'>'+this.val(k)+'</strong>',false,!this.state(k));
  const img=(i=0)=>'<img alt="Aiways U5" data-img="'+i+'">';
- const pic=this.cfg.local_images===true?[0,1].map(i=>'/local/u5-bilder/'+this.color+'-'+i+'.webp'):pictures[this.color];
+ const pic=this.cfg.local_images===true?[0,1].map(i=>'/local/u5-bilder/'+this.color+'-'+i+'.webp'): [0,1].map(i=>'/u5_climate/images/'+this.color+'-'+i+'.webp?v=4');
  const v=k=>this.val(k);
  const measurement=k=>'<bdi dir="ltr">'+v(k)+'</bdi>';
  const warn=this.cfg.controls===true?t.permission:t.readOnly;
@@ -289,14 +289,18 @@ class AiwaysU5 extends HTMLElement {
  page=(saved?'<div class="grid" style="margin-bottom:10px">'+b('battery',t.batteryAlert+' · '+(saved.phone==='off'?t.off:t.on)+' ›')+'</div>':'')+'<small>'+t.vehicleColor+'</small>'+img()+'<div class="grid paints">'+t.colors.map((n,i)=>b('paint:'+i,'<i style="background:'+['#744e66','#58cece','#141519','#eee'][i]+'"></i>'+n,colors[i]===this.color)).join('')+'</div><div class="list">'+row('odometer',t.odometer)+row('12v_voltage',t.electrical)+row('hv_soh',t.health)+row('hv_pack_voltage',t.packVoltage)+row('hv_pack_current',t.packCurrent)+row('last_update',t.lastUpdate)+'</div><small>'+t.unknown+'</small>';
  }
  const response=(this.tab===0||this.tab===2)?'<div id="response" hidden><ha-icon icon="mdi:fan"></ha-icon><span></span></div>':'';
- const html='<ha-card dir="'+textDirection(t.locale)+'" lang="'+t.locale+'"><div class="content">'+(this.tab===2?'':'<header><small>AIWAYS U5 · 1.0 β3</small><h2>'+(tabs[this.tab]||t.timerTitle)+'</h2>'+(this.tab===0&&/^klimatisiert$/i.test(this.state('vehicle_status')?.state?.trim())?'<span id="climateDuplicate">'+v('vehicle_status')+'</span>':v('vehicle_status'))+'</header>')+response+page+'<p role="status">'+esc(this.note)+'</p></div><nav class="grid">'+tabs.map((t,i)=>b('tab:'+i,t,this.tab===i||(i===2&&this.tab===4))).join('')+'</nav></ha-card>';
+ const html='<ha-card dir="'+textDirection(t.locale)+'" lang="'+t.locale+'"><div class="content">'+(this.tab===2?'':'<header><small>AIWAYS U5 · 1.0 β4</small><h2>'+(tabs[this.tab]||t.timerTitle)+'</h2>'+(this.tab===0&&/^klimatisiert$/i.test(this.state('vehicle_status')?.state?.trim())?'<span id="climateDuplicate">'+v('vehicle_status')+'</span>':v('vehicle_status'))+'</header>')+response+page+'<p role="status">'+esc(this.note)+'</p></div><nav class="grid">'+tabs.map((t,i)=>b('tab:'+i,t,this.tab===i||(i===2&&this.tab===4))).join('')+'</nav></ha-card>';
  if(this.prev===html+this.color){this.refreshClimate?.();this.paintFeedback();return}
  clearInterval(this.clock);this.refreshClimate=null;this.prev=html+this.color;
  const scroll=this.lastTab===this.tab?this.shadowRoot.querySelector('.content')?.scrollTop:0;
  this.lastTab=this.tab;
  this.shadowRoot.innerHTML='<style>'+style+'</style>'+html;
  if(this.tab===2)mountClimate(this,this.shadowRoot.querySelector('#climate').attachShadow({mode:'open'}));
- this.shadowRoot.querySelectorAll('img').forEach(el=>el.src=pic[+el.dataset.img]);
+ this.shadowRoot.querySelectorAll('img').forEach(el=>{
+   const index=Number(el.dataset.img);
+   el.onerror=()=>{el.onerror=null;el.src=fallbackPictures[this.color][index]};
+   el.src=pic[index];
+ });
  if(response){this.paintFeedback();this.clock=setInterval(()=>this.paintFeedback(),1000);this.clock.unref?.()}
  if(scroll)this.shadowRoot.querySelector('.content').scrollTop=scroll;
  }
@@ -324,7 +328,7 @@ button{color:inherit;background:#191d25;border:1px solid #323844;font:600 14px s
 .grid{display:flex;align-items:center;gap:6px;margin:12px 0}.grid>*{flex:1;min-width:0}nav button,.paints button{font-size:clamp(11px,3.3cqw,14px)}nav.grid{margin-bottom:0}i{display:block;width:25px;height:25px;border:1px solid #59616e;border-radius:50%;margin:0 auto 6px}
 img{display:block;width:90%;max-height:210px;object-fit:contain;margin:14px auto}.hero{max-width:330px;margin:14px auto;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,#202632,#101217 96%,transparent 97%),conic-gradient(#15cbb5 var(--pct),#303641 0);display:flex;flex-direction:column;justify-content:center;align-items:center}
 .hero{container-type:inline-size}
-.hero img{margin:0;width:78%;height:44%}
+.hero img{transform:scale(1.15);transform-origin:50% 80%;filter:drop-shadow(0 5px 5px #0009);margin:0;width:78%;height:44%}
 .hero .stats{font-size:6.3cqw}
 .hero small{font-size:3.85cqw;line-height:1.25;margin:0}
 .hero .odo{margin-top:2cqw;text-align:center;font-size:5.4cqw;font-weight:650;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -350,7 +354,8 @@ button:disabled,.list button:disabled{box-shadow:inset 0 1px 2px #0006}
 button:focus-visible{outline:2px solid white;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){button,.tires button,.list button{transition:none}}
 ha-card{box-sizing:border-box;height:var(--u5-height,750px);display:flex;flex-direction:column;padding:12px 12px 10px}
-.content{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;padding:0 3px 5px}
+.content::-webkit-scrollbar{display:none;width:0;height:0}
+.content{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:none;padding:0 3px 5px}
 header{display:grid;grid-template-columns:1fr auto;align-items:center;font-size:14px;column-gap:6px}
 header small{grid-column:1/-1}
 h2{font-size:22px;margin:2px 0}
@@ -363,8 +368,8 @@ button{min-height:43px;padding:7px 3px}
 .tires{margin:5px 0}
 .tires button{display:grid;place-items:center;justify-self:center;width:88%;max-width:118px;min-height:38px;padding:4px 2px;text-align:center;font-size:13px;line-height:1.15}
 .tires .pressure{font-variant-numeric:tabular-nums;white-space:nowrap}
-.tires img{height:133px;max-height:133px;margin:2px auto}
-.tires+.list{margin:8px 0 0;gap:4px}
+.tires img{height:159.6px;max-height:159.6px;margin:2px auto}
+.tires+.list{margin:4px 0 0;gap:2px}
 .tires+.list button,.tires+.list button:last-child{min-height:34px;padding:4px 11px}
 .content>small{margin:7px 0 2px}
 .content>img{height:175px;margin:7px auto}
@@ -375,7 +380,7 @@ p[role=status]:empty{display:none}
 @container(max-width:350px){
  .list button,.list button:last-child{font-size:12px;padding-inline:7px}
  .hero{max-width:268px}
- .tires img{height:120px}
+ .tires img{height:144px}
  .content>img{height:145px}
  nav.grid{display:flex;gap:4px}nav button{padding-inline:1px}
 }
@@ -385,7 +390,7 @@ if(!customElements.get('u5-climate-card'))customElements.define('u5-climate-card
 function mountClimate(card,root){
 const t=card.text;
 root.innerHTML="<style>\n*{box-sizing:border-box}body{margin:0;background:#080a0e;color:#f4f6fb;font:15px system-ui;display:grid;place-items:center;min-height:100svh;--a:#40e1ca;--mut:#abb5c4;color-scheme:dark}main,dialog{background:#101218;border:1px solid #252b34;width:min(100%,450px);border-radius:24px;padding:20px}header,.row,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px}small,label{color:var(--mut);font-size:13px}header small{font-size:11px;letter-spacing:2px}h1{font-size:26px;margin:4px 0 0}#status{background:#11312f;color:var(--a);border-radius:25px;padding:7px 12px;font-size:13px}.temps{margin-top:16px;background:#1a1e26;border-radius:16px;padding:14px 0;display:flex}.temps div{flex:1;text-align:center}.temps div+div{border-inline-start:1px solid #353d49}b{font-size:20px;display:block;margin-top:3px}button{background:#1b2029;border:1px solid #353b46;border-radius:14px;min-height:46px;color:inherit;font:600 14px system-ui;cursor:pointer;touch-action:manipulation}button:disabled,input:disabled{opacity:.42;cursor:default}button:enabled:hover{border-color:var(--a)}button:focus-visible,svg:focus-visible,input:focus-visible{outline:2px solid white}button:active:enabled{transform:scale(.97)}\n.dial{position:relative;max-width:305px;margin:0 auto;background:radial-gradient(ellipse,#16333455,transparent 65%)}#ring{width:100%;display:block;touch-action:none;cursor:grab}#ring text{fill:var(--mut);font-size:12px;text-anchor:middle}.center{position:absolute;inset:37% 0 auto;text-align:center;pointer-events:none}.center output{font-size:46px;letter-spacing:-2px;display:block;font-weight:600}.adjust{position:absolute;bottom:1%;width:100%;display:flex;justify-content:center;gap:12px}.adjust button{font-size:23px;width:54px;border-radius:30px}\n#duration{width:100%;accent-color:var(--a);margin:10px 0 3px;height:24px}#time{color:var(--a);font-weight:bold}.limits{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}section{border-top:1px solid #282d36;margin-top:16px;padding-top:14px}.pair>*{flex:1}.seat{display:flex;justify-content:center;align-items:center;gap:8px;min-height:56px}.seat svg{width:27px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}.seat[aria-pressed=true],#levels button[aria-pressed=true]{color:var(--a);background:#103634;border-color:#00bfa8}.seat .heat{opacity:.25}.seat[aria-pressed=true] .heat{opacity:1;stroke:#ffb36b}#levels{margin-top:8px;gap:6px}#levels button{min-height:40px}.actions{margin-top:18px}.primary{background:var(--a);color:#082522;border:0;flex:1.6}#stop:enabled{color:#ff858b;border-color:#b54a54}footer{text-align:center;color:var(--mut);font-size:12px;margin-top:13px}dialog{color:inherit;width:min(92%,380px)}dialog::backdrop{background:#000a}h2{font-size:21px;margin:0}p{line-height:1.6;white-space:pre-line}#hint{font-size:13px;color:var(--a);text-align:center;margin:10px 0 0}#hint:empty{display:none}@media(max-width:390px){main{padding:14px}.dial{max-width:265px}.center output{font-size:38px}}\nbutton{background:linear-gradient(170deg,#353e4b 0%,#242c37 44%,#191e28 100%);border:1px solid #404957;box-shadow:inset 0 1px 0 #ffffff35,inset 0 -2px 3px #0004,0 3px 0 #090e15,0 6px 9px #0006;transition:transform .12s,box-shadow .12s}\nbutton.primary{background:linear-gradient(170deg,#8fffea,#37dec5 50%,#10af9b);border:1px solid #6bffe9;box-shadow:inset 0 2px 1px #ffffff61,0 3px 0 #08655d,0 6px 12px #0006}\n.seat[aria-pressed=true],#levels button[aria-pressed=true]{background:linear-gradient(#0b2928,#154b45);box-shadow:inset 0 3px 7px #0009,0 1px 0 #ffffff26;transform:translateY(2px);color:#65ffe7}\nbutton:active:enabled,button.primary:active:enabled{transform:translateY(3px);box-shadow:inset 0 3px 7px #0009}\nbutton:disabled{box-shadow:inset 0 1px 2px #0006}\n.adjust button{border-radius:50%;width:46px;background:radial-gradient(ellipse at 38% 0%,#495563,#252d39 57%,#151b23)}\n.temps{background:linear-gradient(165deg,#262d38,#171c24);box-shadow:inset 0 1px 0 #ffffff20,0 3px 7px #0005}\n#knob{filter:drop-shadow(0 3px 3px #000b)}\n#duration{appearance:none;background:transparent;cursor:pointer}\n#duration::-webkit-slider-runnable-track{height:9px;border-radius:8px;background:linear-gradient(to right,#23c8b3 var(--fill,100%),#242d39 0);box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff33}\n#duration::-webkit-slider-thumb{appearance:none;margin-top:-7px;width:23px;height:23px;border-radius:50%;background:radial-gradient(circle at 36% 24%,white,#6af5df 30%,#128d82 85%);box-shadow:0 2px 5px #000c}\n#duration::-moz-range-track{height:8px;background:#303846}\n#duration::-moz-range-progress{height:8px;background:#23c8b3}\n#duration::-moz-range-thumb{background:#45dfc9;border-radius:50%;width:20px;height:20px}\n@media(prefers-reduced-motion:reduce){button{transition:none}}\n:host{display:block;--a:#40e1ca;--mut:#abb5c4;color-scheme:dark}main{padding:0;border:0;width:100%}#status{max-width:52%;text-align:center}button{min-width:0}footer{margin-bottom:8px}\nheader h1{font-size:22px;margin:1px 0 0}\n.temps{margin-top:8px;padding:6px 0}\n.temps b{font-size:18px;margin-top:1px}\n.dial{max-width:239px}\n.center output{font-size:34px}\n.adjust{bottom:0}\n.adjust button{min-height:40px;width:40px;font-size:20px}\nsection{margin-top:9px;padding-top:7px}\n#duration{display:block;margin:4px 0 0}\n.seat{min-height:44px}\n.seat svg{height:26px;width:24px}\n#levels{margin-top:5px}\n.actions{margin-top:11px}\n.actions button{min-height:43px}\n#hint,footer#notice{margin:7px 0 0;font-size:12px;line-height:1.3}\n.pair.actions{display:grid;grid-template-columns:1.45fr 1.1fr 1fr;gap:7px;align-items:stretch}\n.actions button{min-width:0;min-height:44px;padding:4px 2px;font-size:clamp(12px,3.55vw,14px);line-height:1.2;white-space:normal}\n#weekBtn{color:#62ebd3}</style>" + `
-<style>.dial,.limits,#duration,output{direction:ltr}button{overflow-wrap:anywhere} .actions button{white-space:normal;line-height:1.15}</style><main><header><div><small>AIWAYS U5 · 1.0 β3</small><h1>${t.tabs[2]}</h1></div><div id="status">${t.ready}</div></header>
+<style>.dial,.limits,#duration,output{direction:ltr}button{overflow-wrap:anywhere} .actions button{white-space:normal;line-height:1.15}</style><main><header><div><small>AIWAYS U5 · 1.0 β4</small><h1>${t.tabs[2]}</h1></div><div id="status">${t.ready}</div></header>
 <div class="temps"><div><small>${t.inside}</small><b><span id="inside" dir="ltr"></span></b></div><div><small>${t.outside}</small><b><span id="outside" dir="ltr"></span></b></div></div>
 <div class="dial"><svg id="ring" viewBox="0 0 300 257" role="slider" tabindex="0" aria-label="${t.target}" aria-valuemin="16" aria-valuemax="32">
 

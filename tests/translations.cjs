@@ -153,3 +153,12 @@ async function run() {
   card.disconnectedCallback();
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
+
+const {stateLabel} = require('../custom_components/u5_climate/www/translations.js');
+for (const [lang, expected] of Object.entries({de:'Lädt',en:'Charging',da:'Oplader',nl:'Wordt opgeladen',fr:'En charge',he:'בטעינה',sl:'Polnjenje'})) {
+  const local = raw => stateLabel(messages[lang], 'vehicle_status', raw);
+  for (const raw of ['Lädt','laedt',' CHARGING ','La\u0308dt']) assert.equal(local(raw),expected);
+  assert.equal(local('Schläft'),messages[lang].asleep);
+  assert.equal(local('Fährt'),messages[lang].driving);
+  assert.equal(local('ADC_123'),'ADC_123');
+}
